@@ -26,14 +26,18 @@ Settings are defined in `config_jsonschema` on `TargetTikTokShop` in `target_tik
 
 | Setting | Type | Required | Default | Description |
 |---------|------|----------|---------|-------------|
-| `app_key` | string | yes | — | TikTok Shop App Key |
-| `app_secret` | string | yes | — | TikTok Shop App Secret (signs requests). Sensitive. |
+| `client_id` | string | yes* | — | TikTok Shop App Key |
+| `client_secret` | string | yes* | — | TikTok Shop App Secret (signs requests). Sensitive. |
+| `app_key` | string | no | — | Legacy name for `client_id` |
+| `app_secret` | string | no | — | Legacy name for `client_secret`. Sensitive. |
 | `refresh_token` | string | yes | — | OAuth refresh token. Sensitive. |
 | `access_token` | string | no | — | Seller access token (`x-tts-access-token`); refreshed when expired. Sensitive. |
 | `expires_in` | integer | no | — | Unix timestamp when the current access token expires |
 | `shop_id` | string | no | — | TikTok Shop ID (selects cipher when multiple shops are authorized) |
 | `shop_cipher` | string | no | — | Optional shop cipher override; otherwise from Get Authorized Shops |
 | `api_url` | string | no | `https://open-api.tiktokglobalshop.com` | Base URL for the API |
+
+\* Existing configs can use `app_key` and `app_secret` instead. When both pairs are set, `client_id` and `client_secret` are used.
 
 Inspect the live schema:
 
