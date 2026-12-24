@@ -13,6 +13,7 @@ import requests
 from hotglue_singer_sdk.exceptions import FatalAPIError
 from hotglue_singer_sdk.target_sdk.client import HotglueBaseSink, HotglueSink
 
+from target_tiktok_shop.auth import get_app_credentials
 from target_tiktok_shop.signing import generate_sign
 
 _SHOPS_ENDPOINT = "/authorization/202309/shops"
@@ -86,13 +87,14 @@ class TikTokShopSink(HotglueBaseSink):
         body: str | None = None,
     ) -> dict[str, Any]:
         """Return query params with app_key, timestamp, and sign filled in."""
+        app_key, app_secret = get_app_credentials(self.config)
         signed = dict(params or {})
-        signed.setdefault("app_key", self.config["app_key"])
+        signed.setdefault("app_key", app_key)
         signed.setdefault("timestamp", str(int(time.time())))
         signed["sign"] = generate_sign(
             path,
             signed,
-            self.config["app_secret"],
+            app_secret,
             body=body,
         )
         return signed
