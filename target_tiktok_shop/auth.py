@@ -35,7 +35,7 @@ def get_app_credentials(config: Mapping[str, Any]) -> tuple[str, str]:
 class TikTokShopAuthenticator(OAuthAuthenticator):
     """OAuth refresh-token authenticator for TikTok Shop.
 
-    Refreshes via ``POST /api/token/refreshToken`` and attaches the seller
+    Refreshes via ``GET /api/v2/token/refresh`` and attaches the seller
     access token as ``x-tts-access-token`` (not a Bearer header).
     """
 
@@ -56,7 +56,7 @@ class TikTokShopAuthenticator(OAuthAuthenticator):
 
     @property
     def oauth_request_body(self) -> dict:
-        """JSON body for ``POST /api/token/refreshToken``."""
+        """Query params for ``GET /api/v2/token/refresh``."""
         refresh_token = self._config.get("refresh_token")
         if not refresh_token:
             msg = "Missing refresh_token in config; cannot refresh TikTok Shop access token."
@@ -86,24 +86,29 @@ class TikTokShopAuthenticator(OAuthAuthenticator):
         return int(expires_in) - now >= _TOKEN_EXPIRY_SKEW_SECONDS
 
     def _update_access_token_locally(self) -> None:
-        """Refresh tokens using TikTok Shop's JSON token endpoint."""
+        """Refresh tokens using TikTok Shop's v2 token endpoint."""
         self.logger.info(
             "OAuth request - endpoint: %s, grant_type: refresh_token",
             self._auth_endpoint,
         )
-        token_response = requests.post(
-            self._auth_endpoint,
-            json=self.oauth_request_body,
-            headers={"Content-Type": "application/json"},
-            timeout=30,
-        )
-
         try:
-            token_response.raise_for_status()
-        except Exception as ex:
+            token_response = requests.get(
+                self._auth_endpoint,
+                params=self.oauth_request_body,
+                timeout=30,
+            )
+        except requests.RequestException:
+            # The original error includes the URL, which contains the app secret.
+            msg = "Unable to reach the TikTok Shop token endpoint."
+            raise requests.ConnectionError(msg) from None
+
+        if not token_response.ok:
             self.state.update({"auth_error_response": token_response.text})
-            msg = f"Failed OAuth login, response was '{token_response.text}'. {ex}"
-            raise InvalidCredentialsError(msg) from ex
+            msg = (
+                f"Failed OAuth login, HTTP status {token_response.status_code}, "
+                f"response was '{token_response.text}'."
+            )
+            raise InvalidCredentialsError(msg)
 
         token_json = token_response.json()
         if token_json.get("code") not in (0, None):

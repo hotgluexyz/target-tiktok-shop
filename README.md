@@ -50,7 +50,7 @@ Local secrets: edit `.secrets/config.json`.
 
 ## Authentication
 
-Token refresh uses `POST https://auth.tiktok-shops.com/api/token/refreshToken` with a JSON body (`app_key`, `app_secret`, `refresh_token`, `grant_type`). API requests send the seller token as `x-tts-access-token` (see `TikTokShopAuthenticator` in `auth.py`).
+Token refresh uses `GET https://auth.tiktok-shops.com/api/v2/token/refresh` with query params (`app_key`, `app_secret`, `refresh_token`, `grant_type`). API requests send the seller token as `x-tts-access-token` (see `TikTokShopAuthenticator` in `auth.py`).
 
 HTTP calls use `base_url` on `TikTokShopSink` (`https://open-api.tiktokglobalshop.com` unless you change it in `client.py`).
 

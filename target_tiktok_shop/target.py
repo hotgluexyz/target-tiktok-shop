@@ -86,7 +86,7 @@ class TargetTikTokShop(TargetHotglue):
         """Return the authenticator class and OAuth token endpoint."""
         return (
             TikTokShopAuthenticator,
-            "https://auth.tiktok-shops.com/api/token/refreshToken",
+            "https://auth.tiktok-shops.com/api/v2/token/refresh",
         )
 
 
