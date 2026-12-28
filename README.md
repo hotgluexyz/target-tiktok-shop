@@ -26,14 +26,18 @@ Settings are defined in `config_jsonschema` on `TargetTikTokShop` in `target_tik
 
 | Setting | Type | Required | Default | Description |
 |---------|------|----------|---------|-------------|
-| `app_key` | string | yes | — | TikTok Shop App Key |
-| `app_secret` | string | yes | — | TikTok Shop App Secret (signs requests). Sensitive. |
+| `client_id` | string | yes* | — | TikTok Shop App Key |
+| `client_secret` | string | yes* | — | TikTok Shop App Secret (signs requests). Sensitive. |
+| `app_key` | string | no | — | Legacy name for `client_id` |
+| `app_secret` | string | no | — | Legacy name for `client_secret`. Sensitive. |
 | `refresh_token` | string | yes | — | OAuth refresh token. Sensitive. |
 | `access_token` | string | no | — | Seller access token (`x-tts-access-token`); refreshed when expired. Sensitive. |
 | `expires_in` | integer | no | — | Unix timestamp when the current access token expires |
 | `shop_id` | string | no | — | TikTok Shop ID (selects cipher when multiple shops are authorized) |
 | `shop_cipher` | string | no | — | Optional shop cipher override; otherwise from Get Authorized Shops |
 | `api_url` | string | no | `https://open-api.tiktokglobalshop.com` | Base URL for the API |
+
+\* Existing configs can use `app_key` and `app_secret` instead. When both pairs are set, `client_id` and `client_secret` are used.
 
 Inspect the live schema:
 
@@ -46,7 +50,7 @@ Local secrets: edit `.secrets/config.json`.
 
 ## Authentication
 
-Token refresh uses `POST https://auth.tiktok-shops.com/api/token/refreshToken` with a JSON body (`app_key`, `app_secret`, `refresh_token`, `grant_type`). API requests send the seller token as `x-tts-access-token` (see `TikTokShopAuthenticator` in `auth.py`).
+Token refresh uses `GET https://auth.tiktok-shops.com/api/v2/token/refresh` with query params (`app_key`, `app_secret`, `refresh_token`, `grant_type`). API requests send the seller token as `x-tts-access-token` (see `TikTokShopAuthenticator` in `auth.py`).
 
 HTTP calls use `base_url` on `TikTokShopSink` (`https://open-api.tiktokglobalshop.com` unless you change it in `client.py`).
 

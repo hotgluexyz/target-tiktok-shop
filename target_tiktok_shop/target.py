@@ -16,16 +16,28 @@ class TargetTikTokShop(TargetHotglue):
 
     config_jsonschema = th.PropertiesList(
         th.Property(
+            "client_id",
+            th.StringType,
+            required=False,
+            description="TikTok Shop App Key",
+        ),
+        th.Property(
+            "client_secret",
+            th.StringType,
+            required=False,
+            description="TikTok Shop App Secret (used to sign API requests)",
+        ),
+        th.Property(
             "app_key",
             th.StringType,
-            required=True,
-            description="TikTok Shop App Key",
+            required=False,
+            description="Legacy name for client_id",
         ),
         th.Property(
             "app_secret",
             th.StringType,
-            required=True,
-            description="TikTok Shop App Secret (used to sign API requests)",
+            required=False,
+            description="Legacy name for client_secret",
         ),
         th.Property(
             "refresh_token",
@@ -74,7 +86,7 @@ class TargetTikTokShop(TargetHotglue):
         """Return the authenticator class and OAuth token endpoint."""
         return (
             TikTokShopAuthenticator,
-            "https://auth.tiktok-shops.com/api/token/refreshToken",
+            "https://auth.tiktok-shops.com/api/v2/token/refresh",
         )
 
 
