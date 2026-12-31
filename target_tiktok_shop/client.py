@@ -179,9 +179,7 @@ class TikTokShopSink(HotglueBaseSink):
             msg = f"Failed to download image from {image_url!r}: {ex}"
             raise FatalAPIError(msg) from ex
 
-        content_type = (response.headers.get("Content-Type") or "image/jpeg").split(";")[
-            0
-        ].strip()
+        content_type = (response.headers.get("Content-Type") or "image/jpeg").split(";")[0].strip()
         filename = PurePosixPath(unquote(urlparse(image_url).path)).name or "image"
         if "." not in filename:
             extension = mimetypes.guess_extension(content_type) or ".jpg"
@@ -239,10 +237,7 @@ class TikTokShopSink(HotglueBaseSink):
 
         code = payload.get("code")
         if code not in (0, None):
-            msg = (
-                f"TikTok Shop API error code={code}: "
-                f"{payload.get('message') or response.text}"
-            )
+            msg = f"TikTok Shop API error code={code}: {payload.get('message') or response.text}"
             raise FatalAPIError(msg)
 
 
