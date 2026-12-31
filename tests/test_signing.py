@@ -8,9 +8,7 @@ _TIMESTAMP = "1234567890"
 _PATH = "/authorization/202309/shops"
 _APP_SECRET = "abc000def111"
 _EXPECTED_MESSAGE = (
-    "abc000def111/authorization/202309/shops"
-    "app_key123456timestamp1234567890"
-    "abc000def111"
+    "abc000def111/authorization/202309/shopsapp_key123456timestamp1234567890abc000def111"
 )
 _EXPECTED_SIGN = "c8767e4fd7a1b48a0ce3fd23197f058159ce11b53f1ae1ad6d1ec931a1da5540"
 
@@ -66,12 +64,14 @@ def test_body_is_appended_before_wrapping_secret() -> None:
         body=body,
     )
     assert message == (
-        f"{_APP_SECRET}{_PATH}app_key{_APP_KEY}timestamp{_TIMESTAMP}"
-        f"{body}{_APP_SECRET}"
+        f"{_APP_SECRET}{_PATH}app_key{_APP_KEY}timestamp{_TIMESTAMP}{body}{_APP_SECRET}"
     )
-    assert generate_sign(
-        _PATH,
-        {"app_key": _APP_KEY, "timestamp": _TIMESTAMP},
-        _APP_SECRET,
-        body=body,
-    ) != _EXPECTED_SIGN
+    assert (
+        generate_sign(
+            _PATH,
+            {"app_key": _APP_KEY, "timestamp": _TIMESTAMP},
+            _APP_SECRET,
+            body=body,
+        )
+        != _EXPECTED_SIGN
+    )
